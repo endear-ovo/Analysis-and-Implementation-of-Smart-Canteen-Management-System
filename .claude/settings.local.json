@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(java -version 2>&1)",
+      "PowerShell(mvn --version 2>&1)",
+      "PowerShell(node --version 2>&1)",
+      "PowerShell(npm --version 2>&1)",
+      "PowerShell(python --version 2>&1)",
+      "PowerShell(mysql --version 2>&1)",
+      "WebSearch",
+      "PowerShell($mysql = \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\"; Get-Content \"c:\\\\Users\\\\14747\\\\Desktop\\\\ai开发\\\\ruoyi-backend\\\\sql\\\\ry_20260417.sql\" -Encoding UTF8 | & $mysql -u root ry_vue --default-character-set=utf8mb4 2>&1 | Select-Object -First 3; Write-Host \"RuoYi OK\"; Get-Content \"c:\\\\Users\\\\14747\\\\Desktop\\\\ai开发\\\\ruoyi-backend\\\\sql\\\\quartz.sql\" -Encoding UTF8 | & $mysql -u root ry_vue --default-character-set=utf8mb4 2>&1 | Select-Object -First 3; Write-Host \"Quartz OK\"; Get-Content \"c:\\\\Users\\\\14747\\\\Desktop\\\\ai开发\\\\sql\\\\01-canteen-tables.sql\" -Encoding UTF8 | & $mysql -u root ry_vue --default-character-set=utf8mb4 2>&1; Write-Host \"Canteen OK\")",
+      "PowerShell(docker run -d --name redis-canteen -p 6379:6379 --restart always redis:alpine 2>&1)",
+      "PowerShell(wsl -l -v 2>&1)",
+      "PowerShell($mysql = \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\"; & $mysql -u root ry_vue --default-character-set=utf8mb4 -e \"UPDATE canteen_inventory SET stock = 2 WHERE material_id IN \\(16,28,34,35\\); UPDATE canteen_inventory SET stock = 5 WHERE material_id IN \\(17,29\\); SELECT material_id, stock, alert_threshold FROM canteen_inventory WHERE stock <= alert_threshold\" 2>&1)"
+    ]
+  }
+}
