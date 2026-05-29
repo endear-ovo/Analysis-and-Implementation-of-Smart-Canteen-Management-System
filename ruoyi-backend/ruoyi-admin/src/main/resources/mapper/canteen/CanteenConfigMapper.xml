@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.canteen.mapper.CanteenConfigMapper">
+    <resultMap type="CanteenConfig" id="ConfigResult">
+        <id property="id" column="id"/>
+        <result property="configKey" column="config_key"/>
+        <result property="configValue" column="config_value"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectConfigByKey" resultMap="ConfigResult">
+        SELECT id, config_key, config_value, remark FROM canteen_config WHERE config_key = #{configKey}
+    </select>
+    <update id="updateConfigValue">
+        UPDATE canteen_config SET config_value = #{configValue} WHERE config_key = #{configKey}
+    </update>
+</mapper>

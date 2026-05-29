@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.canteen.mapper.CanteenWindowMapper">
+    <resultMap type="CanteenWindow" id="WindowResult">
+        <id property="id" column="id"/>
+        <result property="windowNo" column="window_no"/>
+        <result property="maxLoad" column="max_load"/>
+        <result property="currentLoad" column="current_load"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <select id="selectWindowList" parameterType="CanteenWindow" resultMap="WindowResult">
+        SELECT id, window_no, max_load, current_load, status FROM canteen_window
+        <where>
+            <if test="windowNo != null and windowNo != ''">AND window_no LIKE CONCAT('%', #{windowNo}, '%')</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+        ORDER BY window_no
+    </select>
+
+    <select id="selectWindowById" resultMap="WindowResult">
+        SELECT id, window_no, max_load, current_load, status FROM canteen_window WHERE id = #{id}
+    </select>
+
+    <select id="selectWindowWithMaxCapacity" resultMap="WindowResult">
+        SELECT id, window_no, max_load, current_load, status FROM canteen_window
+        WHERE status = '1' AND current_load <![CDATA[ < ]]> max_load
+        ORDER BY (max_load - current_load) DESC LIMIT 1
+    </select>
+
+    <insert id="insertWindow" parameterType="CanteenWindow" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO canteen_window (window_no, max_load, current_load, status)
+        VALUES (#{windowNo}, #{maxLoad}, 0, #{status})
+    </insert>
+
+    <update id="updateWindow" parameterType="CanteenWindow">
+        UPDATE canteen_window SET
+        <if test="maxLoad != null">max_load = #{maxLoad},</if>
+        <if test="status != null and status != ''">status = #{status},</if>
+        window_no = #{windowNo} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteWindowById">
+        DELETE FROM canteen_window WHERE id = #{id}
+    </delete>
+
+    <update id="incrementLoad">
+        UPDATE canteen_window SET current_load = current_load + 1 WHERE id = #{windowId}
+    </update>
+
+    <update id="decrementLoad">
+        UPDATE canteen_window SET current_load = current_load - 1 WHERE id = #{windowId} AND current_load > 0
+    </update>
+
+    <select id="countPendingOrdersByWindowId" resultType="int">
+        SELECT COUNT(*) FROM canteen_order WHERE window_id = #{windowId} AND status IN ('prepared')
+    </select>
+</mapper>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.canteen.mapper.CanteenFavoriteMapper">
+    <resultMap type="CanteenFavorite" id="FavoriteResult">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="dishId" column="dish_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="dishName" column="dish_name"/>
+        <result property="dishImage" column="dish_image"/>
+        <result property="dishPrice" column="dish_price"/>
+        <result property="dishRating" column="dish_rating"/>
+    </resultMap>
+
+    <select id="selectFavoritesByUserId" resultMap="FavoriteResult">
+        SELECT f.id, f.user_id, f.dish_id, f.create_time, d.name AS dish_name,
+               d.image AS dish_image, d.price AS dish_price, d.avg_rating AS dish_rating
+        FROM canteen_favorite f LEFT JOIN canteen_dish d ON f.dish_id = d.id
+        WHERE f.user_id = #{userId} ORDER BY f.create_time DESC
+    </select>
+
+    <insert id="insertFavorite">
+        INSERT INTO canteen_favorite (user_id, dish_id) VALUES (#{userId}, #{dishId})
+    </insert>
+
+    <delete id="deleteFavorite">
+        DELETE FROM canteen_favorite WHERE user_id = #{userId} AND dish_id = #{dishId}
+    </delete>
+
+    <select id="countFavorite" resultType="int">
+        SELECT COUNT(*) FROM canteen_favorite WHERE user_id = #{userId} AND dish_id = #{dishId}
+    </select>
+</mapper>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.canteen.mapper.CanteenOrderMapper">
+    <resultMap type="CanteenOrder" id="OrderResult">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="userPhone" column="user_phone"/>
+        <result property="totalPrice" column="total_price"/>
+        <result property="status" column="status"/>
+        <result property="windowId" column="window_id"/>
+        <result property="pickupCode" column="pickup_code"/>
+        <result property="cancelTime" column="cancel_time"/>
+        <result property="payTime" column="pay_time"/>
+        <result property="prepareTime" column="prepare_time"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="windowNo" column="window_no"/>
+    </resultMap>
+
+    <sql id="selectOrderVo">
+        SELECT o.id, o.order_no, o.user_id, o.user_phone, o.total_price, o.status,
+               o.window_id, o.pickup_code, o.cancel_time, o.pay_time, o.prepare_time,
+               o.complete_time, o.create_time, w.window_no
+        FROM canteen_order o LEFT JOIN canteen_window w ON o.window_id = w.id
+    </sql>
+
+    <select id="selectOrderList" parameterType="CanteenOrder" resultMap="OrderResult">
+        <include refid="selectOrderVo"/>
+        <where>
+            <if test="status != null and status != ''">AND o.status = #{status}</if>
+            <if test="userPhone != null and userPhone != ''">AND o.user_phone = #{userPhone}</if>
+            <if test="orderNo != null and orderNo != ''">AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')</if>
+        </where>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="selectOrderById" parameterType="Long" resultMap="OrderResult">
+        <include refid="selectOrderVo"/> WHERE o.id = #{id}
+    </select>
+
+    <select id="selectOrderByOrderNo" parameterType="String" resultMap="OrderResult">
+        <include refid="selectOrderVo"/> WHERE o.order_no = #{orderNo}
+    </select>
+
+    <select id="selectOrdersByUserId" resultMap="OrderResult">
+        <include refid="selectOrderVo"/> WHERE o.user_id = #{userId}
+        <if test="status != null and status != ''">AND o.status = #{status}</if>
+        ORDER BY o.create_time DESC
+    </select>
+
+    <select id="selectOrdersByStatus" resultMap="OrderResult">
+        <include refid="selectOrderVo"/> WHERE o.status = #{status} ORDER BY o.create_time ASC
+    </select>
+
+    <select id="selectOrdersByPhone" resultMap="OrderResult">
+        <include refid="selectOrderVo"/> WHERE o.user_phone = #{phone} ORDER BY o.create_time DESC
+    </select>
+
+    <insert id="insertOrder" parameterType="CanteenOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO canteen_order (order_no, user_id, user_phone, total_price, status, create_by)
+        VALUES (#{orderNo}, #{userId}, #{userPhone}, #{totalPrice}, #{status}, #{createBy})
+    </insert>
+
+    <update id="updateOrder" parameterType="CanteenOrder">
+        UPDATE canteen_order
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="windowId != null">window_id = #{windowId},</if>
+            <if test="pickupCode != null and pickupCode != ''">pickup_code = #{pickupCode},</if>
+            <if test="cancelTime != null">cancel_time = #{cancelTime},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="prepareTime != null">prepare_time = #{prepareTime},</if>
+            <if test="completeTime != null">complete_time = #{completeTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateOrderStatus">
+        UPDATE canteen_order SET status = #{status}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <select id="selectDailySales" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(total_price), 0) FROM canteen_order
+        WHERE status IN ('accepted','prepared','completed') AND DATE(pay_time) = DATE(#{date})
+    </select>
+
+    <select id="selectSalesTrend" resultType="CanteenOrder">
+        SELECT DATE(pay_time) as create_time, COALESCE(SUM(total_price), 0) as total_price,
+               COUNT(*) as id FROM canteen_order
+        WHERE status IN ('accepted','prepared','completed')
+          AND pay_time BETWEEN #{startDate} AND #{endDate}
+        GROUP BY DATE(pay_time) ORDER BY DATE(pay_time)
+    </select>
+
+    <select id="countOrdersByDateRange" resultType="int">
+        SELECT COUNT(*) FROM canteen_order
+        WHERE status IN ('accepted','prepared','completed')
+          AND pay_time BETWEEN #{startDate} AND #{endDate}
+    </select>
+
+    <select id="countIncompleteOrdersByUserId" resultType="int">
+        SELECT COUNT(*) FROM canteen_order
+        WHERE user_id = #{userId} AND status IN ('pending_payment','accepted','prepared')
+    </select>
+</mapper>

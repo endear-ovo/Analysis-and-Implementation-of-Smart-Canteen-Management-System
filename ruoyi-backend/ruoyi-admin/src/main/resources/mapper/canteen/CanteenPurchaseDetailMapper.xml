@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.canteen.mapper.CanteenPurchaseDetailMapper">
+    <select id="selectDetailsByPurchaseId" resultType="CanteenPurchaseDetail">
+        SELECT d.id, d.purchase_id, d.material_id, d.quantity, m.name AS material_name, m.unit AS material_unit
+        FROM canteen_purchase_detail d LEFT JOIN canteen_material m ON d.material_id = m.id
+        WHERE d.purchase_id = #{purchaseId}
+    </select>
+
+    <insert id="insertPurchaseDetail" parameterType="CanteenPurchaseDetail">
+        INSERT INTO canteen_purchase_detail (purchase_id, material_id, quantity)
+        VALUES (#{purchaseId}, #{materialId}, #{quantity})
+    </insert>
+
+    <delete id="deleteDetailsByPurchaseId">
+        DELETE FROM canteen_purchase_detail WHERE purchase_id = #{purchaseId}
+    </delete>
+</mapper>

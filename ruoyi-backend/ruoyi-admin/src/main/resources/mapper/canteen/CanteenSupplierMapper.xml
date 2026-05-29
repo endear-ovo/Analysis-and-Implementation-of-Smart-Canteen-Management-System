@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.canteen.mapper.CanteenSupplierMapper">
+    <resultMap type="CanteenSupplier" id="SupplierResult">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="contact" column="contact"/>
+        <result property="phone" column="phone"/>
+        <result property="address" column="address"/>
+    </resultMap>
+
+    <select id="selectSupplierList" parameterType="CanteenSupplier" resultMap="SupplierResult">
+        SELECT * FROM canteen_supplier
+        <where>
+            <if test="name != null and name != ''">AND name LIKE CONCAT('%',#{name},'%')</if>
+        </where>
+        ORDER BY name
+    </select>
+
+    <select id="selectSupplierById" resultMap="SupplierResult">
+        SELECT * FROM canteen_supplier WHERE id = #{id}
+    </select>
+
+    <insert id="insertSupplier" parameterType="CanteenSupplier" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO canteen_supplier (name, contact, phone, address) VALUES (#{name}, #{contact}, #{phone}, #{address})
+    </insert>
+
+    <update id="updateSupplier" parameterType="CanteenSupplier">
+        UPDATE canteen_supplier SET name=#{name}, contact=#{contact}, phone=#{phone}, address=#{address} WHERE id=#{id}
+    </update>
+
+    <delete id="deleteSupplierById">DELETE FROM canteen_supplier WHERE id=#{id}</delete>
+</mapper>
